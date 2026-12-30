@@ -76,9 +76,6 @@ SLA-PROOF NTN is a MATLAB-based research prototype for synthetic terrestrial and
 
 [PNG](assets/10-logical-system-map.png) · [SVG](assets/10-logical-system-map.svg)
 
-## Prototype status
-
-The V8.7 RC1 / Enterprise UI 2.1 package targets MATLAB R2024a and MATLAB Online. Current release runtime and GUI verification remain pending. Live geographic simulation and controlled research are separate environments. No production integration, field validation or standards conformance is claimed.
 
 ## Disclosure
 
