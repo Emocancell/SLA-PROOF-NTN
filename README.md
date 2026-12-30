@@ -2,7 +2,7 @@
 
 **Hybrid 5G TN/NTN service assurance and performance analysis.**
 
-SLA-PROOF NTN is a MATLAB-based research prototype for synthetic terrestrial and non-terrestrial network scenario exploration, service monitoring and fault-area investigation support. It is intended for network operations, performance engineering and research teams.
+SLA-PROOF NTN is a TypeScript- and JavaScript-based research prototype designed for synthetic terrestrial and non-terrestrial network scenario exploration, service performance monitoring, and fault localization. It is intended for network operations, performance engineering, and research teams.
 
 > Documentation draft for review before public disclosure. Functional views describe capabilities, not internal algorithm architecture. Source code and executable packages are not included.
 
