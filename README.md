@@ -1,82 +1,97 @@
 # SLA-PROOF NTN
 
-**Hybrid 5G TN/NTN service assurance and performance analysis.**
+**Hibrit 5G ağlarında hizmet kalitesini izleyen ve gecikme arızasının hangi donanımdan kaynaklandığını bulmaya yardım eden sistem.**
 
-SLA-PROOF NTN is a TypeScript- and JavaScript-based research prototype designed for synthetic terrestrial and non-terrestrial network scenario exploration, service performance monitoring, and fault localization. It is intended for network operations, performance engineering, and research teams.
+[English](README.en.md) · [Mimari şemalar (PDF, İngilizce)](docs/SLA-PROOF-NTN-Architecture.pdf)
 
-> Documentation draft for review before public disclosure. Functional views describe capabilities, not internal algorithm architecture. Source code and executable packages are not included.
+SLA-PROOF NTN, karasal (TN) ve uydu (NTN) bağlantılarının birlikte çalıştığı ağlar için geliştirilmiş, tarayıcıda çalışan bir araştırma prototipidir. Hedef kullanıcıları ağ operasyon, performans ve hizmet güvence ekipleridir.
 
-## Architecture atlas
+> **Durum:** Çalışan web prototipi (V14). Bütün sonuçlar sentetik simülasyondan gelir; saha doğrulaması henüz yapılmadı. Bu depo tanıtım amaçlıdır, kaynak kod içermez.
 
-[Download the complete architecture PDF](docs/SLA-PROOF-NTN-Architecture.pdf)
+## Çözdüğü sorun
 
-### 01 — Functional architecture | System landscape
+Bir kullanıcının gecikmesi arttığında neden; radyo bağlantısı, uydu, yer istasyonu (geçit), çekirdek ağ ya da sunucu olabilir. Alçak yörünge uyduları sürekli hareket ettiği için gecikme, arıza yokken de değişir. Ağın her noktasını sürekli ölçmek ise hat kapasitesi harcar.
 
-![Functional architecture | System landscape](assets/00-system-landscape.svg)
+SLA-PROOF NTN bu üç güçlüğü birlikte ele alır:
 
-[PNG](assets/00-system-landscape.png) · [SVG](assets/00-system-landscape.svg)
+- **Uydu hareketinin etkisini ayırır.** Doğal gecikme değişimini hesaplayıp ölçümden çıkarır.
+- **Az ölçümle çalışır.** Ölçüm trafiği, varsayılan ayarda kullanıcı trafiğinin en fazla %1'idir.
+- **Donanımı gösterir.** Aynı donanımı kullanan terminallerin ölçümlerini birleştirir (ağ tomografisi).
 
-### 02 — Hybrid network context
+## Nasıl çalışır?
 
-![Hybrid network context](assets/01-hybrid-network-context.svg)
+![Arızanın yerinin dört adımda bulunması](assets/sema-teshis-tr.png)
 
-[PNG](assets/01-hybrid-network-context.png) · [SVG](assets/01-hybrid-network-context.svg)
+## Uygulamadan görüntüler
 
-### 03 — Network and scenario engineering
+### Arızalı donanımın bulunması
 
-![Network and scenario engineering](assets/02-network-configuration.svg)
+Bu örnekte LEO uydu senaryosunda Ankara geçidine kontrollü olarak 20 ms gidiş-dönüş gecikmesi eklendi. Sistem gecikmeyi 20,16 ms olarak hesapladı ve geçidi kullanan 13 terminalin 13'ünde alarm verdi. Şüpheli olarak Ankara sahasındaki uydu-yer bağlantısını (feeder) ve geçidi gösterdi; aynı sahadaki bu ikisi eldeki ölçümlerle birbirinden ayrılamıyor.
 
-[PNG](assets/02-network-configuration.png) · [SVG](assets/02-network-configuration.svg)
+![Ağ tomografisi panelinde şüpheli donanım](assets/ekran-supheli-donanim.png)
 
-### 04 — Radio, coverage and mobility
+Aynı arızanın bir terminalin yolu üzerindeki görünümü:
 
-![Radio, coverage and mobility](assets/03-rf-mobility.svg)
+![Terminal yolunda şüpheli bölümler](assets/ekran-terminal-yolu.png)
 
-[PNG](assets/03-rf-mobility.png) · [SVG](assets/03-rf-mobility.svg)
+### Güncel durum
 
-### 05 — Traffic, resource and packet capabilities
+Hibrit Türkiye senaryosu: 25 terminal, 120. saniye.
 
-![Traffic, resource and packet capabilities](assets/04-service-traffic.svg)
+![Güncel durum ekranı](assets/ekran-genel.png)
 
-[PNG](assets/04-service-traffic.png) · [SVG](assets/04-service-traffic.svg)
+### Harita
 
-### 06 — SLA assurance and technical investigation
+Yeşil: terminal, turuncu: geçit, mor: baz istasyonu, mavi: uydu. Bütün konumlar ve donanımlar sentetiktir.
 
-![SLA assurance and technical investigation](assets/05-assurance.svg)
+![Ağ haritası](assets/ekran-harita.png)
 
-[PNG](assets/05-assurance.png) · [SVG](assets/05-assurance.svg)
+## Ölçülen sonuçlar
 
-### 07 — Enterprise UI | 13 workspaces
+Sonuçlar 21 Aralık 2026'da son sürümle ölçüldü. Teşhis yöntemi, arızanın nereye konduğunu bilmeden çalıştı. F1, yakalanan arızaları ve yanlış alarmları birlikte değerlendiren bir başarı ölçüsüdür; 100 en iyi değerdir.
 
-![Enterprise UI | 13 workspaces](assets/06-operator-console.svg)
+**Kontrollü deney:** 4 senaryo, her senaryo ve ayar için 100 deney. Yolun arızalı bölümü doğru bulundu mu?
 
-[PNG](assets/06-operator-console.png) · [SVG](assets/06-operator-console.svg)
+| Ölçüm yöntemi | F1, %1 bütçe | F1, %0,5 bütçe | En yüksek yanlış alarm (%1 / %0,5 bütçe) |
+|---|---|---|---|
+| **Uyarlanır (varsayılan)** | **91,7** (90,5–92,9) | **85,7** (83,5–87,7) | %0,11 / %0,15 |
+| Sabit sırayla | 92,4 (91,3–93,6) | 86,8 (84,8–88,9) | %0,05 / %0,05 |
+| Yalnızca uç nokta | 94,9 (93,9–95,9) | 90,8 (89,3–92,5) | %0 / %0,10 |
 
-### 08 — Controlled research and validation
+Parantez içindeki değerler %95 güven aralığıdır. Yanlış alarm, sağlıklı terminallerde ve en kötü senaryoda ölçüldü.
 
-![Controlled research and validation](assets/07-research-validation.svg)
+Yalnızca uç noktayı ölçmek arızayı daha sık yakalar. Uyarlanır ve sabit sıralı yöntemler ara noktaları da ölçtüğü için arızanın yerini daha dar bir bölüme indirebilir. Bu iki yöntem birbirine yakındır; uyarlanır yöntemin sabit sıraya üstünlüğü gösterilmedi.
 
-[PNG](assets/07-research-validation.png) · [SVG](assets/07-research-validation.svg)
+**Canlı teşhis:** Aynı 4 senaryoda 400 oturum; üç senaryoda 25, kırsal senaryoda 5 terminal. Arızadan etkilenen terminal alarm verdi mi?
 
-### 09 — Evidence, data products and reporting
+| Yöntem (aynı oturumlar) | F1, %1 bütçe | F1, %0,5 bütçe |
+|---|---|---|
+| **SLA-PROOF NTN** | **97,2** | **93,1** |
+| Klasik uçtan uca gecikme eşiği | 81,1 | 69,2 |
+| Klasik eşik + bizim uydu hareketi düzeltmemiz | 91,3 | 85,5 |
 
-![Evidence, data products and reporting](assets/08-data-evidence.svg)
+Terminalleri etkileyen 561 arızada, arızalı donanım %1 bütçeyle vakaların **%84,1'inde**, %0,5 bütçeyle %75,9'unda şüpheli olarak gösterildi. Klasik eşik donanımı göstermez.
 
-[PNG](assets/08-data-evidence.png) · [SVG](assets/08-data-evidence.svg)
+Tabloda her iki yöntem de uyarlanır ölçümü kullanır. Ölçümlerin tamamı uç noktaya gönderilirse klasik eşik %1 ve %0,5 bütçede 87,0 ve 81,6, SLA-PROOF NTN 98,6 ve 96,0 değerine ulaşır.
 
-### 10 — Product maturity and integration context
+İki tablo farklı şeyleri ölçer; değerleri birbiriyle karşılaştırılmamalıdır.
 
-![Product maturity and integration context](assets/09-product-boundaries.svg)
+**Yazılım testleri:** 159 çekirdek ve regresyon, 75 yörünge ve geometri, 10 API testi; tamamı başarılı.
 
-[PNG](assets/09-product-boundaries.png) · [SVG](assets/09-product-boundaries.svg)
+## Bilinen sınırlar
 
-### 11 — Logical system map | Two research environments
+- Sonuçlar gerçek bir operatör ağında doğrulanmadı. Simülatör, doğrulanmış bir 3GPP uygulaması değildir.
+- En zayıf sonuç kırsal uydu senaryosunda: %0,5 bütçede F1 74,7.
+- Ölçüm paketleri, dolu bir uydu hüzmesinde kullanıcı verisiyle aynı kuyrukta beklerse yanlış alarm oranı %1 hedefinin belirgin biçimde üzerine çıkıyor. Bu sorun henüz çözülmedi.
+- Oturumun ilk 35 saniyesinde başlayan arızalar kaçabilir; sistem ağın sağlıklı hâlini bu sürede öğrenir.
+- Donanım kayıtları hatalıysa yanlış şüpheli gösterilme oranı artar.
 
-![Logical system map | Two research environments](assets/10-logical-system-map.svg)
+## Sistem yapısı
 
-[PNG](assets/10-logical-system-map.png) · [SVG](assets/10-logical-system-map.svg)
+![Sistem görünümü](assets/sema-sistem-tr.png)
 
+Simülasyon motoru TypeScript, arayüz React ile yazıldı. Python ve FastAPI tabanlı sunucu aynı motoru arayüzden bağımsız deneyler için çalıştırır. Sistem eğitilmiş bir yapay zekâ modeli kullanmaz; matematiksel ve istatistiksel yöntemlere dayanır. Teşhis sonucu bir çıkarımdır, son karar kullanıcınındır.
 
-## Disclosure
+## Bu depoda neler var?
 
-Only functional documentation is included. No source code, executable package, numerical model parameters, proprietary analysis workflow, raw experiment data or internal design documentation is distributed. No open-source software license is granted by this repository. Public release is subject to review and permission by the project team.
+Yalnızca tanıtım belgeleri, ekran görüntüleri ve özet sonuçlar. Kaynak kod, çalıştırılabilir paket, model parametreleri, karar eşikleri ve ham deney verisi paylaşılmaz. Gerçek abone ya da operatör verisi kullanılmamıştır. Bu depo açık kaynak lisansı vermez.
